@@ -33,17 +33,23 @@ public final class JdbcrestBackends implements ComparisonSource<JdbcrestBackends
     private static final Namespace NAMESPACE = Namespace.create(JdbcrestBackends.class);
 
     public enum BackendType implements Variant {
-        JOOQ_POSTGRES("jooq_postgres", JooqPostgres::new),
-        H2("jooq_h2", JooqH2::new),
-        POSTGREST("postgrest", Postgrest::new),
-        SAP_HANA("jooq_hana", JooqHana::new);
+        JOOQ_POSTGRES("jooq_postgres", JooqPostgres::new, false),
+        H2("jooq_h2", JooqH2::new, false),
+        POSTGREST("postgrest", Postgrest::new, false),
+        SAP_HANA("jooq_hana", JooqHana::new, true);
 
         private final String testName;
         private final Supplier<? extends Backend> create;
+        private final boolean requiresJooqPro;
 
-        BackendType(String testName, Supplier<? extends Backend> create) {
+        BackendType(String testName, Supplier<? extends Backend> create, boolean requiresJooqPro) {
             this.testName = testName;
             this.create = create;
+            this.requiresJooqPro = requiresJooqPro;
+        }
+
+        private boolean requiresJooqPro() {
+            return requiresJooqPro;
         }
 
         @Override
@@ -59,10 +65,11 @@ public final class JdbcrestBackends implements ComparisonSource<JdbcrestBackends
 
     @Override
     public List<BackendType> variants() {
-        if ("pro".equalsIgnoreCase(System.getProperty("jooq.edition", "oss"))) {
-            return ComparisonSource.super.variants();
-        }
-        return List.of(BackendType.JOOQ_POSTGRES, BackendType.H2, BackendType.POSTGREST);
+        var backends = ComparisonSource.super.variants();
+        boolean proEnabled = "pro".equalsIgnoreCase(System.getProperty("jooq.edition", "oss"));
+        return proEnabled ? backends : backends.stream()
+                .filter(backend -> !backend.requiresJooqPro())
+                .toList();
     }
 
     @Override
