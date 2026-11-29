@@ -40,16 +40,16 @@ public final class JdbcrestBackends implements ComparisonSource<JdbcrestBackends
 
         private final String testName;
         private final Supplier<? extends Backend> create;
-        private final boolean requiresJooqPro;
+        private final boolean pro;
 
-        BackendType(String testName, Supplier<? extends Backend> create, boolean requiresJooqPro) {
+        BackendType(String testName, Supplier<? extends Backend> create, boolean pro) {
             this.testName = testName;
             this.create = create;
-            this.requiresJooqPro = requiresJooqPro;
+            this.pro = pro;
         }
 
         private boolean isPro() {
-            return requiresJooqPro;
+            return pro;
         }
 
         @Override
