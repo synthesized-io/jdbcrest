@@ -17,9 +17,9 @@ package io.synthesized.e2e.comparison;
 
 import io.restassured.specification.RequestSpecification;
 import io.synthesized.e2e.comparison.Backend.Endpoint;
-import org.atpfivt.comparison.api.ComparisonContext;
-import org.atpfivt.comparison.api.ComparisonSource;
-import org.atpfivt.comparison.api.Variant;
+import org.atpfivt.elara.api.ComparisonContext;
+import org.atpfivt.elara.api.ComparisonSource;
+import org.atpfivt.elara.api.Variant;
 import org.junit.jupiter.api.extension.ExtensionContext;
 import org.junit.jupiter.api.extension.ExtensionContext.Namespace;
 import org.junit.jupiter.api.extension.ParameterContext;
@@ -53,9 +53,14 @@ public final class JdbcrestBackends implements ComparisonSource<JdbcrestBackends
     }
 
     @Override
+    public Class<BackendType> variantType() {
+        return BackendType.class;
+    }
+
+    @Override
     public List<BackendType> variants() {
         if ("pro".equalsIgnoreCase(System.getProperty("jooq.edition", "oss"))) {
-            return List.of(BackendType.values());
+            return ComparisonSource.super.variants();
         }
         return List.of(BackendType.JOOQ_POSTGRES, BackendType.H2, BackendType.POSTGREST);
     }

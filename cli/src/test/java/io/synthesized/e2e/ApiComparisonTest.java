@@ -18,7 +18,7 @@ package io.synthesized.e2e;
 
 import io.restassured.specification.RequestSpecification;
 import io.synthesized.e2e.comparison.JdbcrestBackends;
-import org.atpfivt.comparison.api.ComparisonTest;
+import org.atpfivt.elara.api.ComparisonTest;
 import org.hamcrest.Matchers;
 import org.junit.jupiter.api.Test;
 

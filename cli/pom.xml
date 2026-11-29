@@ -72,9 +72,9 @@
             <scope>test</scope>
         </dependency>
         <dependency>
-            <groupId>org.atpfivt.comparison</groupId>
-            <artifactId>comparison-engine</artifactId>
-            <version>0.1.0-SNAPSHOT</version>
+            <groupId>org.atp-fivt</groupId>
+            <artifactId>elara</artifactId>
+            <version>1.0.0</version>
             <scope>test</scope>
         </dependency>
         <!-- RestAssured for end-to-end HTTP testing -->
@@ -105,24 +105,6 @@
 
     <build>
         <plugins>
-            <plugin>
-                <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-enforcer-plugin</artifactId>
-                <executions>
-                    <execution>
-                        <id>enforce</id>
-                        <configuration>
-                            <rules>
-                                <requireReleaseDeps>
-                                    <excludes>
-                                        <exclude>org.atpfivt.comparison:comparison-engine</exclude>
-                                    </excludes>
-                                </requireReleaseDeps>
-                            </rules>
-                        </configuration>
-                    </execution>
-                </executions>
-            </plugin>
             <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>

@@ -18,13 +18,15 @@ package io.synthesized.e2e;
 import io.restassured.response.ValidatableResponse;
 import io.restassured.specification.RequestSpecification;
 import io.synthesized.e2e.comparison.JdbcrestBackends;
-import org.atpfivt.comparison.api.ComparisonTest;
-import org.atpfivt.comparison.api.Skip;
+import io.synthesized.e2e.comparison.Skip;
+import org.atpfivt.elara.api.ComparisonTest;
 import org.hamcrest.Matchers;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
 
+import static io.synthesized.e2e.comparison.JdbcrestBackends.BackendType.H2;
+import static io.synthesized.e2e.comparison.JdbcrestBackends.BackendType.SAP_HANA;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.equalTo;
@@ -119,23 +121,22 @@ public class FieldSerializationComparisonTest {
         column(request, "c_date").body("[0].c_date", equalTo("2024-01-07"));
     }
 
-    // SAP HANA has no JSON column type.
     @Test
-    @Skip("SAP_HANA")
+    @Skip(value = SAP_HANA, description = "SAP HANA has no JSON column type")
     void json(RequestSpecification request) {
         column(request, "c_json").body("[0].c_json.tier", equalTo("gold"));
     }
 
-    // SAP HANA has no JSON type. H2 has a single JSON type, covered by json().
     @Test
-    @Skip({"SAP_HANA", "H2"})
+    @Skip(value = SAP_HANA, description = "SAP HANA has no JSON column type")
+    @Skip(value = H2, description = "H2 has a single JSON type, covered by json()")
     void jsonb(RequestSpecification request) {
         column(request, "c_jsonb").body("[0].c_jsonb.tier", equalTo("gold"));
     }
 
-    // Neither SAP HANA nor H2 has a network address type.
     @Test
-    @Skip({"SAP_HANA", "H2"})
+    @Skip(value = SAP_HANA, description = "SAP HANA has no network address type")
+    @Skip(value = H2, description = "H2 has no network address type")
     void inet(RequestSpecification request) {
         column(request, "c_inet").body("[0].c_inet", equalTo("192.168.0.1/24"));
     }
@@ -147,47 +148,43 @@ public class FieldSerializationComparisonTest {
         column(request, "c_timestamp").body("[0].c_timestamp", equalTo("2024-01-07T04:30:57.319412"));
     }
 
-    // SAP HANA has no time zone aware timestamp.
     @Test
-    @Skip("SAP_HANA")
+    @Skip(value = SAP_HANA, description = "SAP HANA has no time zone aware timestamp")
     void timestamptz(RequestSpecification request) {
         // Stored as 04:30:57.319412+02; the session time zone of the database containers is UTC.
         column(request, "c_timestamptz")
                 .body("[0].c_timestamptz", equalTo("2024-01-07T02:30:57.319412+00:00"));
     }
 
-    // SAP HANA TIME has no fractional seconds.
     @Test
-    @Skip("SAP_HANA")
+    @Skip(value = SAP_HANA, description = "SAP HANA TIME has no fractional seconds")
     void time(RequestSpecification request) {
         column(request, "c_time").body("[0].c_time", equalTo("04:30:57.5"));
     }
 
-    // SAP HANA has no time zone aware time.
     @Test
-    @Skip("SAP_HANA")
+    @Skip(value = SAP_HANA, description = "SAP HANA has no time zone aware time")
     void timetz(RequestSpecification request) {
         column(request, "c_timetz").body("[0].c_timetz", equalTo("04:30:57.5+02"));
     }
 
-    // SAP HANA has no interval type.
     @Test
-    @Skip("SAP_HANA")
+    @Skip(value = SAP_HANA, description = "SAP HANA has no interval type")
     void interval(RequestSpecification request) {
         column(request, "c_interval").body("[0].c_interval", equalTo("1 day 02:03:04"));
     }
 
-    // SAP HANA has no interval type. H2 folds hours into days.
     @Test
-    @Skip({"SAP_HANA", "H2"})
+    @Skip(value = SAP_HANA, description = "SAP HANA has no interval type")
+    @Skip(value = H2, description = "H2 folds interval hours into days")
     void intervalKeepsHoursBeyondADay(RequestSpecification request) {
         // Postgres does not fold 25 hours into a day; a typed interval binding would.
         column(request, "c_interval_hours").body("[0].c_interval_hours", equalTo("25:00:00"));
     }
 
-    // SAP HANA has no interval type. H2 keeps one sign for the whole interval.
     @Test
-    @Skip({"SAP_HANA", "H2"})
+    @Skip(value = SAP_HANA, description = "SAP HANA has no interval type")
+    @Skip(value = H2, description = "H2 keeps one sign for the whole interval")
     void intervalKeepsTheSignOfEachPart(RequestSpecification request) {
         column(request, "c_interval_mixed").body("[0].c_interval_mixed", equalTo("1 day -02:00:00"));
     }
@@ -210,41 +207,38 @@ public class FieldSerializationComparisonTest {
         assertThat(rawColumn(request, "c_bigint"), containsString("9007199254740993"));
     }
 
-    // jOOQ cannot read array columns on SAP HANA.
     @Test
-    @Skip("SAP_HANA")
+    @Skip(value = SAP_HANA, description = "jOOQ cannot read array columns on SAP HANA")
     void intArray(RequestSpecification request) {
         column(request, "c_int_array").body("[0].c_int_array", Matchers.contains(1, 2, 3));
     }
 
-    // jOOQ cannot read array columns on SAP HANA.
     @Test
-    @Skip("SAP_HANA")
+    @Skip(value = SAP_HANA, description = "jOOQ cannot read array columns on SAP HANA")
     void textArray(RequestSpecification request) {
         column(request, "c_text_array").body("[0].c_text_array", Matchers.contains("a", "b"));
     }
 
-    // jOOQ cannot read HANA arrays. H2 returns TIME array elements without fractions.
     @Test
-    @Skip({"SAP_HANA", "H2"})
+    @Skip(value = SAP_HANA, description = "jOOQ cannot read array columns on SAP HANA")
+    @Skip(value = H2, description = "H2 returns TIME array elements without fractional seconds")
     void timeArrayKeepsTheFraction(RequestSpecification request) {
         // The elements of a time array reach the driver as java.sql.Time, which has no fraction.
         column(request, "c_time_array")
                 .body("[0].c_time_array", Matchers.contains("04:30:57.5", "04:30:58"));
     }
 
-    // Neither SAP HANA nor H2 has an XML type.
     @Test
-    @Skip({"SAP_HANA", "H2"})
+    @Skip(value = SAP_HANA, description = "SAP HANA has no XML type")
+    @Skip(value = H2, description = "H2 has no XML type")
     void xml(RequestSpecification request) {
         column(request, "c_xml").body("[0].c_xml", equalTo("<a>1</a>"));
     }
 
     // --- Control group: types that serialise correctly without any special handling ------------
 
-    // SAP HANA has no UUID type.
     @Test
-    @Skip("SAP_HANA")
+    @Skip(value = SAP_HANA, description = "SAP HANA has no UUID type")
     void uuid(RequestSpecification request) {
         column(request, "c_uuid").body("[0].c_uuid", equalTo("a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11"));
     }
@@ -286,9 +280,9 @@ public class FieldSerializationComparisonTest {
     }
 
     /** Every relation the data endpoint can read is described, not only plain tables and views. */
-    // The test relations are available only on PostgreSQL.
     @Test
-    @Skip({"SAP_HANA", "H2"})
+    @Skip(value = SAP_HANA, description = "The test relations are available only on PostgreSQL")
+    @Skip(value = H2, description = "The test relations are available only on PostgreSQL")
     void openApiRootListsPartitionedTablesAndMaterializedViews(RequestSpecification request) {
         request
                 .when()
