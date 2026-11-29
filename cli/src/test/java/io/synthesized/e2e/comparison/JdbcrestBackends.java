@@ -48,7 +48,7 @@ public final class JdbcrestBackends implements ComparisonSource<JdbcrestBackends
             this.requiresJooqPro = requiresJooqPro;
         }
 
-        private boolean requiresJooqPro() {
+        private boolean isPro() {
             return requiresJooqPro;
         }
 
@@ -68,7 +68,7 @@ public final class JdbcrestBackends implements ComparisonSource<JdbcrestBackends
         var backends = ComparisonSource.super.variants();
         boolean proEnabled = "pro".equalsIgnoreCase(System.getProperty("jooq.edition", "oss"));
         return proEnabled ? backends : backends.stream()
-                .filter(backend -> !backend.requiresJooqPro())
+                .filter(backend -> !backend.isPro())
                 .toList();
     }
 
