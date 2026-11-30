@@ -71,6 +71,12 @@
             <version>${spring.boot.version}</version>
             <scope>test</scope>
         </dependency>
+        <dependency>
+            <groupId>org.atp-fivt</groupId>
+            <artifactId>elara</artifactId>
+            <version>1.0.0</version>
+            <scope>test</scope>
+        </dependency>
         <!-- RestAssured for end-to-end HTTP testing -->
         <dependency>
             <groupId>io.rest-assured</groupId>
