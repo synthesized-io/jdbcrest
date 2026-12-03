@@ -17,9 +17,8 @@ package io.synthesized.e2e;
 
 import io.restassured.response.ValidatableResponse;
 import io.restassured.specification.RequestSpecification;
-import io.synthesized.e2e.comparison.JdbcrestBackends;
+import io.synthesized.e2e.comparison.BackendsComparisonTest;
 import io.synthesized.e2e.comparison.Skip;
-import org.atpfivt.elara.api.ComparisonTest;
 import org.hamcrest.Matchers;
 import org.junit.jupiter.api.Test;
 
@@ -50,7 +49,7 @@ import static org.hamcrest.Matchers.nullValue;
  * out of its {@code type_samples} table (see {@code db/inith2.sql} and {@code db/inithana.sql}) and
  * the corresponding test declares which backends to skip with {@link Skip}.
  */
-@ComparisonTest(source = JdbcrestBackends.class)
+@BackendsComparisonTest
 public class FieldSerializationComparisonTest {
 
     private static final String TABLE = "type_samples";
