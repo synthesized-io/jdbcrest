@@ -17,15 +17,14 @@ package io.synthesized.e2e;
 
 
 import io.restassured.specification.RequestSpecification;
-import io.synthesized.e2e.comparison.JdbcrestBackends;
-import org.atpfivt.elara.api.ComparisonTest;
+import io.synthesized.e2e.comparison.BackendsComparisonTest;
 import org.hamcrest.Matchers;
 import org.junit.jupiter.api.Test;
 
 import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.greaterThan;
 
-@ComparisonTest(source = JdbcrestBackends.class)
+@BackendsComparisonTest
 public class ApiComparisonTest {
     @Test
     void emptyTableReturnsEmptyList(RequestSpecification request) {
