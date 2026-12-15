@@ -24,7 +24,9 @@ import org.junit.jupiter.api.Test;
 
 import java.util.List;
 
+import static io.synthesized.e2e.comparison.JdbcrestBackends.BackendType.DB2;
 import static io.synthesized.e2e.comparison.JdbcrestBackends.BackendType.H2;
+import static io.synthesized.e2e.comparison.JdbcrestBackends.BackendType.MSSQL;
 import static io.synthesized.e2e.comparison.JdbcrestBackends.BackendType.SAP_HANA;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.containsString;
@@ -122,6 +124,8 @@ public class FieldSerializationComparisonTest {
 
     @Test
     @Skip(value = SAP_HANA, description = "SAP HANA has no JSON column type")
+    @Skip(value = DB2, description = "Db2 has no JSON column type")
+    @Skip(value = MSSQL, description = "SQL Server 2022 has no JSON column type")
     void json(RequestSpecification request) {
         column(request, "c_json").body("[0].c_json.tier", equalTo("gold"));
     }
@@ -129,6 +133,8 @@ public class FieldSerializationComparisonTest {
     @Test
     @Skip(value = SAP_HANA, description = "SAP HANA has no JSON column type")
     @Skip(value = H2, description = "H2 has a single JSON type, covered by json()")
+    @Skip(value = DB2, description = "Db2 has no JSON column type")
+    @Skip(value = MSSQL, description = "SQL Server 2022 has no JSON column type")
     void jsonb(RequestSpecification request) {
         column(request, "c_jsonb").body("[0].c_jsonb.tier", equalTo("gold"));
     }
@@ -136,6 +142,8 @@ public class FieldSerializationComparisonTest {
     @Test
     @Skip(value = SAP_HANA, description = "SAP HANA has no network address type")
     @Skip(value = H2, description = "H2 has no network address type")
+    @Skip(value = DB2, description = "Db2 has no network address type")
+    @Skip(value = MSSQL, description = "SQL Server has no network address type")
     void inet(RequestSpecification request) {
         column(request, "c_inet").body("[0].c_inet", equalTo("192.168.0.1/24"));
     }
@@ -149,6 +157,7 @@ public class FieldSerializationComparisonTest {
 
     @Test
     @Skip(value = SAP_HANA, description = "SAP HANA has no time zone aware timestamp")
+    @Skip(value = DB2, description = "Db2 has no time zone aware timestamp")
     void timestamptz(RequestSpecification request) {
         // Stored as 04:30:57.319412+02; the session time zone of the database containers is UTC.
         column(request, "c_timestamptz")
@@ -157,18 +166,23 @@ public class FieldSerializationComparisonTest {
 
     @Test
     @Skip(value = SAP_HANA, description = "SAP HANA TIME has no fractional seconds")
+    @Skip(value = DB2, description = "Db2 TIME has no fractional seconds")
     void time(RequestSpecification request) {
         column(request, "c_time").body("[0].c_time", equalTo("04:30:57.5"));
     }
 
     @Test
     @Skip(value = SAP_HANA, description = "SAP HANA has no time zone aware time")
+    @Skip(value = DB2, description = "Db2 has no time zone aware time")
+    @Skip(value = MSSQL, description = "SQL Server has no time zone aware time")
     void timetz(RequestSpecification request) {
         column(request, "c_timetz").body("[0].c_timetz", equalTo("04:30:57.5+02"));
     }
 
     @Test
     @Skip(value = SAP_HANA, description = "SAP HANA has no interval type")
+    @Skip(value = DB2, description = "Db2 has no interval type")
+    @Skip(value = MSSQL, description = "SQL Server has no interval type")
     void interval(RequestSpecification request) {
         column(request, "c_interval").body("[0].c_interval", equalTo("1 day 02:03:04"));
     }
@@ -176,6 +190,8 @@ public class FieldSerializationComparisonTest {
     @Test
     @Skip(value = SAP_HANA, description = "SAP HANA has no interval type")
     @Skip(value = H2, description = "H2 folds interval hours into days")
+    @Skip(value = DB2, description = "Db2 has no interval type")
+    @Skip(value = MSSQL, description = "SQL Server has no interval type")
     void intervalKeepsHoursBeyondADay(RequestSpecification request) {
         // Postgres does not fold 25 hours into a day; a typed interval binding would.
         column(request, "c_interval_hours").body("[0].c_interval_hours", equalTo("25:00:00"));
@@ -184,6 +200,8 @@ public class FieldSerializationComparisonTest {
     @Test
     @Skip(value = SAP_HANA, description = "SAP HANA has no interval type")
     @Skip(value = H2, description = "H2 keeps one sign for the whole interval")
+    @Skip(value = DB2, description = "Db2 has no interval type")
+    @Skip(value = MSSQL, description = "SQL Server has no interval type")
     void intervalKeepsTheSignOfEachPart(RequestSpecification request) {
         column(request, "c_interval_mixed").body("[0].c_interval_mixed", equalTo("1 day -02:00:00"));
     }
@@ -208,12 +226,16 @@ public class FieldSerializationComparisonTest {
 
     @Test
     @Skip(value = SAP_HANA, description = "jOOQ cannot read array columns on SAP HANA")
+    @Skip(value = DB2, description = "Db2 has no array columns")
+    @Skip(value = MSSQL, description = "SQL Server has no array columns")
     void intArray(RequestSpecification request) {
         column(request, "c_int_array").body("[0].c_int_array", Matchers.contains(1, 2, 3));
     }
 
     @Test
     @Skip(value = SAP_HANA, description = "jOOQ cannot read array columns on SAP HANA")
+    @Skip(value = DB2, description = "Db2 has no array columns")
+    @Skip(value = MSSQL, description = "SQL Server has no array columns")
     void textArray(RequestSpecification request) {
         column(request, "c_text_array").body("[0].c_text_array", Matchers.contains("a", "b"));
     }
@@ -221,6 +243,8 @@ public class FieldSerializationComparisonTest {
     @Test
     @Skip(value = SAP_HANA, description = "jOOQ cannot read array columns on SAP HANA")
     @Skip(value = H2, description = "H2 returns TIME array elements without fractional seconds")
+    @Skip(value = DB2, description = "Db2 has no array columns")
+    @Skip(value = MSSQL, description = "SQL Server has no array columns")
     void timeArrayKeepsTheFraction(RequestSpecification request) {
         // The elements of a time array reach the driver as java.sql.Time, which has no fraction.
         column(request, "c_time_array")
@@ -238,6 +262,7 @@ public class FieldSerializationComparisonTest {
 
     @Test
     @Skip(value = SAP_HANA, description = "SAP HANA has no UUID type")
+    @Skip(value = DB2, description = "Db2 has no UUID type")
     void uuid(RequestSpecification request) {
         column(request, "c_uuid").body("[0].c_uuid", equalTo("a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11"));
     }
@@ -282,6 +307,8 @@ public class FieldSerializationComparisonTest {
     @Test
     @Skip(value = SAP_HANA, description = "The test relations are available only on PostgreSQL")
     @Skip(value = H2, description = "The test relations are available only on PostgreSQL")
+    @Skip(value = DB2, description = "The test relations are available only on PostgreSQL")
+    @Skip(value = MSSQL, description = "The test relations are available only on PostgreSQL")
     void openApiRootListsPartitionedTablesAndMaterializedViews(RequestSpecification request) {
         request
                 .when()

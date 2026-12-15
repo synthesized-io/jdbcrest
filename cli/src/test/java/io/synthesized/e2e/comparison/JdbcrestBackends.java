@@ -36,7 +36,9 @@ public final class JdbcrestBackends implements ComparisonSource<JdbcrestBackends
         JOOQ_POSTGRES("jooq_postgres", JooqPostgres::new, false),
         H2("jooq_h2", JooqH2::new, false),
         POSTGREST("postgrest", Postgrest::new, false),
-        SAP_HANA("jooq_hana", JooqHana::new, true);
+        SAP_HANA("jooq_hana", JooqHana::new, true),
+        DB2("jooq_db2", JooqDb2::new, true),
+        MSSQL("jooq_mssql", JooqMssql::new, true);
 
         private final String testName;
         private final Supplier<? extends Backend> create;

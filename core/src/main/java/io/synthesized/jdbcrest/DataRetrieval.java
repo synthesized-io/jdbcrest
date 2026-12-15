@@ -95,6 +95,11 @@ public final class DataRetrieval {
                             if (value instanceof String text && columnTypes[i].isArray() && !readTypes[i].isArray()) {
                                 // A Postgres array read as text, see readableType(): split into its elements.
                                 value = PostgresUtils.toPGArray(text);
+                            } else if (value instanceof String text
+                                    && columnTypes[i].getType() == java.sql.Time.class) {
+                                // A time read as text, see readableType(): SQL Server pads the fraction
+                                // to the scale of the column.
+                                value = JsonValues.trimTimeFraction(text);
                             }
                             row.put(fields[i].getName(), JsonValues.toJsonValue(value));
                         }

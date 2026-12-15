@@ -76,6 +76,14 @@ public class JsonValuesTest {
     }
 
     @Test
+    void timeTextLosesTheZerosItWasPaddedWith() {
+        assertThat(JsonValues.trimTimeFraction("04:30:57.500000")).isEqualTo("04:30:57.5");
+        assertThat(JsonValues.trimTimeFraction("04:30:57.000000")).isEqualTo("04:30:57");
+        assertThat(JsonValues.trimTimeFraction("04:30:57.5")).isEqualTo("04:30:57.5");
+        assertThat(JsonValues.trimTimeFraction("04:30:50")).isEqualTo("04:30:50");
+    }
+
+    @Test
     void timestampUsesTSeparatorAndTrimmedFraction() throws SQLException {
         assertThat(JsonValues.toJsonValue(TIMESTAMP)).isEqualTo("2024-01-07T04:30:57.319412");
         assertThat(JsonValues.toJsonValue(TIMESTAMP.withNano(0))).isEqualTo("2024-01-07T04:30:57");
