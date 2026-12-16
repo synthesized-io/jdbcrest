@@ -71,14 +71,14 @@ public class QueryTranspilerTest {
     @Test
     void jooqChecksEveryTableInOneUnion() {
         assertThat(new JooqQueryTranspiler(SQLDialect.POSTGRES).toHasRowsSQL(TABLES)).isEqualTo(
-                "select 0 where exists (select 1 as \"one\" from \"foo\".\"bar\")"
-                        + " union all select 1 where exists (select 1 as \"one\" from \"s\".\"My \"\"T\"\"\")");
+                "select 0 where (exists (select 1 as \"one\" from \"foo\".\"bar\"))"
+                        + " union all select 1 where (exists (select 1 as \"one\" from \"s\".\"My \"\"T\"\"\"))");
     }
 
     @Test
     void jooqChecksOneTableWithoutUnion() {
         assertThat(new JooqQueryTranspiler(SQLDialect.POSTGRES).toHasRowsSQL(TABLES.subList(0, 1)))
-                .isEqualTo("select 0 where exists (select 1 as \"one\" from \"foo\".\"bar\")");
+                .isEqualTo("select 0 where (exists (select 1 as \"one\" from \"foo\".\"bar\"))");
     }
 
     @Test

@@ -15,7 +15,7 @@
  */
 package io.synthesized.e2e;
 
-import io.synthesized.e2e.comparison.DatabasesComparisonTest;
+import io.synthesized.e2e.comparison.BackendsComparisonTest;
 import io.synthesized.e2e.comparison.Skip;
 import io.synthesized.jdbcrest.DataRetrieval;
 import io.synthesized.jdbcrest.JooqQueryTranspiler;
@@ -31,10 +31,12 @@ import java.util.Map;
 
 import static io.synthesized.e2e.comparison.JdbcrestBackends.BackendType.H2;
 import static io.synthesized.e2e.comparison.JdbcrestBackends.BackendType.MSSQL;
+import static io.synthesized.e2e.comparison.JdbcrestBackends.BackendType.POSTGREST;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-@DatabasesComparisonTest
+@BackendsComparisonTest
+@Skip(value = POSTGREST, description = "hasRows is a library API with no HTTP endpoint")
 public class HasRowsComparisonTest {
 
     @Test

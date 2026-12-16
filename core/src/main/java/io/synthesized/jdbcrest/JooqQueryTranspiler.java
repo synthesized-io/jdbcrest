@@ -52,8 +52,11 @@ public final class JooqQueryTranspiler implements QueryTranspiler {
         @Nullable Select<Record1<Integer>> union = null;
         for (int position = 0; position < tables.size(); position++) {
             TableName table = tables.get(position);
+            Select<?> rows = ctx.selectOne().from(DSL.table(DSL.name(table.schema(), table.name())));
+            // Not whereExists or DSL.exists: jOOQ 3.21 changed their parameter from Select to TableLike,
+            // so a call compiled against an older jOOQ fails with NoSuchMethodError on 3.21.
             Select<Record1<Integer>> branch = ctx.select(DSL.inline(position))
-                    .whereExists(ctx.selectOne().from(DSL.table(DSL.name(table.schema(), table.name()))));
+                    .where(DSL.condition("exists ({0})", rows));
             union = union == null ? branch : union.unionAll(branch);
         }
         if (union == null) {

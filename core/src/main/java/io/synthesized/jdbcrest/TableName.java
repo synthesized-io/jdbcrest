@@ -15,6 +15,24 @@
  */
 package io.synthesized.jdbcrest;
 
-/** A table or view, by the exact names it has in the database. */
+import java.util.Objects;
+
+/**
+ * A table or view, by the exact names it has in the database.
+ *
+ * <p>Both names are required and must not be empty: jOOQ drops an empty part of a qualified name, so
+ * {@code ("users", "")} would otherwise read a table named {@code users} instead of failing.
+ */
 public record TableName(String schema, String name) {
+
+    public TableName {
+        Objects.requireNonNull(schema, "schema");
+        Objects.requireNonNull(name, "name");
+        if (schema.isEmpty()) {
+            throw new IllegalArgumentException("Empty schema");
+        }
+        if (name.isEmpty()) {
+            throw new IllegalArgumentException("Empty table name");
+        }
+    }
 }
