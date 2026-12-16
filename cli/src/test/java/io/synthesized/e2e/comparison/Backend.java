@@ -21,14 +21,16 @@ import io.synthesized.App;
 import org.junit.jupiter.api.extension.ExtensionContext.Store;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.web.servlet.context.ServletWebServerApplicationContext;
+import org.jspecify.annotations.Nullable;
 import org.testcontainers.containers.Network;
 
+import javax.sql.DataSource;
 import java.util.Map;
 
 public interface Backend {
     Endpoint start(Store store) throws Exception;
 
-    record Endpoint(String baseUri, int port) {
+    record Endpoint(String baseUri, int port, @Nullable DataSource dataSource) {
         public RequestSpecification request() {
             return RestAssured.given().baseUri(baseUri).port(port);
         }
@@ -48,6 +50,7 @@ public interface Backend {
         SpringApplication app = new SpringApplication(App.class);
         app.setDefaultProperties(properties);
         var context = keep(store, (ServletWebServerApplicationContext) app.run());
-        return new Endpoint("http://localhost/api/data/" + schema, context.getWebServer().getPort());
+        return new Endpoint("http://localhost/api/data/" + schema, context.getWebServer().getPort(),
+                context.getBean(DataSource.class));
     }
 }

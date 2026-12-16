@@ -145,6 +145,22 @@ public final class JsonValues {
                 + formatFraction(time.getNano());
     }
 
+    /**
+     * {@code 04:30:57.5} for the text {@code 04:30:57.500000} of a time some drivers pad to the scale of
+     * the column: trailing zeros of the fraction are dropped, and the point too when nothing is left.
+     */
+    static String trimTimeFraction(String time) {
+        int point = time.lastIndexOf('.');
+        if (point < 0) {
+            return time;
+        }
+        int end = time.length();
+        while (end > point + 1 && time.charAt(end - 1) == '0') {
+            end--;
+        }
+        return time.substring(0, end == point + 1 ? point : end);
+    }
+
     // Every String.format passes Locale.ROOT: with the default locale the digits may not be ASCII.
     private static String formatFraction(int nanos) {
         if (nanos == 0) {

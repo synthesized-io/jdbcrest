@@ -23,9 +23,11 @@ import org.atpfivt.elara.api.Variant;
 import org.junit.jupiter.api.extension.ExtensionContext;
 import org.junit.jupiter.api.extension.ExtensionContext.Namespace;
 import org.junit.jupiter.api.extension.ParameterContext;
+import org.junit.jupiter.api.extension.ParameterResolutionException;
 import org.junit.jupiter.api.extension.ParameterResolver;
 import org.junit.jupiter.api.extension.support.TypeBasedParameterResolver;
 
+import javax.sql.DataSource;
 import java.util.List;
 import java.util.function.Supplier;
 
@@ -36,7 +38,9 @@ public final class JdbcrestBackends implements ComparisonSource<JdbcrestBackends
         JOOQ_POSTGRES("jooq_postgres", JooqPostgres::new, false),
         H2("jooq_h2", JooqH2::new, false),
         POSTGREST("postgrest", Postgrest::new, false),
-        SAP_HANA("jooq_hana", JooqHana::new, true);
+        SAP_HANA("jooq_hana", JooqHana::new, true),
+        DB2("jooq_db2", JooqDb2::new, true),
+        MSSQL("jooq_mssql", JooqMssql::new, true);
 
         private final String testName;
         private final Supplier<? extends Backend> create;
@@ -77,15 +81,28 @@ public final class JdbcrestBackends implements ComparisonSource<JdbcrestBackends
         return List.of(new TypeBasedParameterResolver<RequestSpecification>() {
             @Override
             public RequestSpecification resolveParameter(ParameterContext parameter, ExtensionContext context) {
-                var store = ComparisonContext.classContext(context).getStore(NAMESPACE);
-                return store.computeIfAbsent(variant, key -> {
-                    try {
-                        return key.create.get().start(store);
-                    } catch (Exception e) {
-                        throw new IllegalStateException("Failed to start " + key.name(), e);
-                    }
-                }, Endpoint.class).request();
+                return endpoint(variant, context).request();
+            }
+        }, new TypeBasedParameterResolver<DataSource>() {
+            @Override
+            public DataSource resolveParameter(ParameterContext parameter, ExtensionContext context) {
+                DataSource dataSource = endpoint(variant, context).dataSource();
+                if (dataSource == null) {
+                    throw new ParameterResolutionException(variant.name() + " has no JDBC data source");
+                }
+                return dataSource;
             }
         });
+    }
+
+    private static Endpoint endpoint(BackendType variant, ExtensionContext context) {
+        var store = ComparisonContext.classContext(context).getStore(NAMESPACE);
+        return store.computeIfAbsent(variant, key -> {
+            try {
+                return key.create.get().start(store);
+            } catch (Exception e) {
+                throw new IllegalStateException("Failed to start " + key.name(), e);
+            }
+        }, Endpoint.class);
     }
 }

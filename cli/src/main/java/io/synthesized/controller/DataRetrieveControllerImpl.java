@@ -17,6 +17,7 @@ package io.synthesized.controller;
 
 import io.synthesized.jdbcrest.DataRetrieval;
 import io.synthesized.jdbcrest.SchemaRetrieval;
+import io.synthesized.jdbcrest.TableName;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -58,7 +59,7 @@ public class DataRetrieveControllerImpl implements DataRetrieveController {
         // var: whether javac sees readData's Map values as @Nullable here depends on the JDK
         // patch level (JDK-8225377 backports), so the row type must not be spelled out.
         try {
-            final var rows = dataRetrieval.readData(schema, table, params);
+            final var rows = dataRetrieval.readData(new TableName(schema, table), params);
             return rows.stream().map(row -> {
                 RecordReply rr = new RecordReply();
                 rr.getAdditionalProperties().putAll(row);

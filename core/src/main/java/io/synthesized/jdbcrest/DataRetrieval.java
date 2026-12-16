@@ -36,6 +36,7 @@ import java.sql.ResultSetMetaData;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -51,15 +52,15 @@ public final class DataRetrieval {
         this.queryTranspiler = queryTranspiler;
     }
 
-    public List<Map<String, @Nullable Object>> readData(String schema, String table,
+    public List<Map<String, @Nullable Object>> readData(TableName table,
                                                         Map<String, ? extends String @Nullable []> params)
             throws SQLException {
         try (Connection connection = requireNonNull(dataSource).getConnection()) {
-            return readData(connection, schema, table, params);
+            return readData(connection, table, params);
         }
     }
 
-    public List<Map<String, @Nullable Object>> readData(Connection connection, String schema, String table,
+    public List<Map<String, @Nullable Object>> readData(Connection connection, TableName table,
                                                         Map<String, ? extends String @Nullable []> params)
             throws SQLException {
 
@@ -71,7 +72,7 @@ public final class DataRetrieval {
         } else if (body.terms.size() == 1) {
             expr = parse(body.terms.get(0));
         } else expr = null;
-        String sql = queryTranspiler.toSQL(schema, table, body.limit, body.offset, expr, body.columns);
+        String sql = queryTranspiler.toSQL(table, body.limit, body.offset, expr, body.columns);
         List<Map<String, @Nullable Object>> result = new ArrayList<>();
         try (Statement stmt = connection.createStatement()) {
             try (ResultSet rs = stmt.executeQuery(sql)) {
@@ -95,6 +96,11 @@ public final class DataRetrieval {
                             if (value instanceof String text && columnTypes[i].isArray() && !readTypes[i].isArray()) {
                                 // A Postgres array read as text, see readableType(): split into its elements.
                                 value = PostgresUtils.toPGArray(text);
+                            } else if (value instanceof String text
+                                    && columnTypes[i].getType() == java.sql.Time.class) {
+                                // A time read as text, see readableType(): SQL Server pads the fraction
+                                // to the scale of the column.
+                                value = JsonValues.trimTimeFraction(text);
                             }
                             row.put(fields[i].getName(), JsonValues.toJsonValue(value));
                         }
@@ -104,6 +110,67 @@ public final class DataRetrieval {
             }
         }
 
+        return result;
+    }
+
+    /** Whether the table has a row. A failure, such as a missing table, is thrown as the driver reports it. */
+    public boolean hasRows(TableName table) throws SQLException {
+        try (Connection connection = requireNonNull(dataSource).getConnection()) {
+            return hasRows(connection, table);
+        }
+    }
+
+    /** Whether the table has a row. A failure, such as a missing table, is thrown as the driver reports it. */
+    public boolean hasRows(Connection connection, TableName table) throws SQLException {
+        try (Statement stmt = connection.createStatement();
+             ResultSet rs = stmt.executeQuery(queryTranspiler.toHasRowsSQL(List.of(table)))) {
+            return rs.next();
+        }
+    }
+
+    /**
+     * Whether each table has a row, as records like those of {@link #readData}: one per table, in the order
+     * of {@code tables}, with the columns {@code schema}, {@code table} and {@code hasRows}. All tables are
+     * checked by a single query, so a failure of any of them, such as a missing table, fails the whole call and
+     * is thrown as the driver reports it.
+     */
+    public List<Map<String, @Nullable Object>> hasRows(Collection<TableName> tables) throws SQLException {
+        if (tables.isEmpty()) {
+            return List.of();
+        }
+        try (Connection connection = requireNonNull(dataSource).getConnection()) {
+            return hasRows(connection, tables);
+        }
+    }
+
+    /**
+     * Whether each table has a row, as records like those of {@link #readData}: one per table, in the order
+     * of {@code tables}, with the columns {@code schema}, {@code table} and {@code hasRows}. All tables are
+     * checked by a single query, so a failure of any of them, such as a missing table, fails the whole call and
+     * is thrown as the driver reports it.
+     */
+    public List<Map<String, @Nullable Object>> hasRows(Connection connection, Collection<TableName> tables)
+            throws SQLException {
+        List<TableName> requested = List.copyOf(tables);
+        if (requested.isEmpty()) {
+            return List.of();
+        }
+        boolean[] nonEmpty = new boolean[requested.size()];
+        try (Statement stmt = connection.createStatement();
+             ResultSet rs = stmt.executeQuery(queryTranspiler.toHasRowsSQL(requested))) {
+            while (rs.next()) {
+                nonEmpty[rs.getInt(1)] = true;
+            }
+        }
+        List<Map<String, @Nullable Object>> result = new ArrayList<>(requested.size());
+        for (int position = 0; position < requested.size(); position++) {
+            TableName table = requested.get(position);
+            Map<String, @Nullable Object> row = new LinkedHashMap<>();
+            row.put("schema", table.schema());
+            row.put("table", table.name());
+            row.put("hasRows", nonEmpty[position]);
+            result.add(row);
+        }
         return result;
     }
 

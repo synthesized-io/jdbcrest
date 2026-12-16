@@ -59,6 +59,18 @@
         </dependency>
 
         <dependency>
+            <groupId>com.ibm.db2</groupId>
+            <artifactId>jcc</artifactId>
+            <scope>runtime</scope>
+        </dependency>
+
+        <dependency>
+            <groupId>com.microsoft.sqlserver</groupId>
+            <artifactId>mssql-jdbc</artifactId>
+            <scope>runtime</scope>
+        </dependency>
+
+        <dependency>
             <groupId>org.projectlombok</groupId>
             <artifactId>lombok</artifactId>
             <version>${lombok.version}</version>
@@ -74,7 +86,7 @@
         <dependency>
             <groupId>org.atp-fivt</groupId>
             <artifactId>elara</artifactId>
-            <version>1.2.0</version>
+            <version>1.3.0</version>
             <scope>test</scope>
         </dependency>
         <!-- RestAssured for end-to-end HTTP testing -->
@@ -93,6 +105,16 @@
         <dependency>
             <groupId>org.testcontainers</groupId>
             <artifactId>postgresql</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.testcontainers</groupId>
+            <artifactId>db2</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.testcontainers</groupId>
+            <artifactId>mssqlserver</artifactId>
             <scope>test</scope>
         </dependency>
         <!-- Embedded H2 for in-process comparison tests (no Testcontainers needed) -->

@@ -26,7 +26,21 @@ import java.util.stream.Collectors;
 public final class PostgreQueryTranspiler implements QueryTranspiler {
 
     @Override
-    public String toSQL(String schema, String table, @Nullable Integer limit, @Nullable Integer offset,
+    public String toHasRowsSQL(List<TableName> tables) {
+        if (tables.isEmpty()) {
+            throw new IllegalArgumentException("No tables");
+        }
+        List<String> branches = new ArrayList<>(tables.size());
+        for (int position = 0; position < tables.size(); position++) {
+            TableName table = tables.get(position);
+            branches.add("select " + position + " where exists (select 1 from "
+                    + ansiQuote(table.schema()) + '.' + ansiQuote(table.name()) + ")");
+        }
+        return String.join(" union all ", branches);
+    }
+
+    @Override
+    public String toSQL(TableName table, @Nullable Integer limit, @Nullable Integer offset,
                          QueryAst.@Nullable Expr query,
                          java.util.@Nullable Map<String, ? extends @Nullable String> columns) {
         StringBuilder sql = new StringBuilder();
@@ -47,8 +61,8 @@ public final class PostgreQueryTranspiler implements QueryTranspiler {
             }
         }
         sql.append(" from ").append(
-                ansiQuote(schema)).append('.').append(
-                ansiQuote(table));
+                ansiQuote(table.schema())).append('.').append(
+                ansiQuote(table.name()));
         String whereTerm = query == null ? "" : toWhereConditions(query);
         if (!whereTerm.isEmpty()) {
             sql.append(" where ").append(whereTerm);

@@ -24,19 +24,20 @@ import java.util.Map;
 import static org.assertj.core.api.Assertions.assertThat;
 
 public class JooqQueryTranspilerAggregateTest {
+    private static final TableName PRODUCTS = new TableName("public", "products");
     private final JooqQueryTranspiler transpiler = new JooqQueryTranspiler(SQLDialect.POSTGRES);
 
     @Test
     void testCountAll() {
         Map<String, String> columns = Map.of("count()", "count");
-        String sql = transpiler.toSQL("public", "products", null, null, null, columns);
+        String sql = transpiler.toSQL(PRODUCTS, null, null, null, columns);
         assertThat(sql).containsIgnoringCase("select count(*) as \"count\" from \"public\".\"products\"");
     }
 
     @Test
     void testColumnSum() {
         Map<String, String> columns = Map.of("price.sum()", "total_price");
-        String sql = transpiler.toSQL("public", "products", null, null, null, columns);
+        String sql = transpiler.toSQL(PRODUCTS, null, null, null, columns);
         assertThat(sql).containsIgnoringCase("sum(");
         assertThat(sql).containsIgnoringCase("cast(\"price\" as double precision)");
     }
@@ -47,7 +48,7 @@ public class JooqQueryTranspilerAggregateTest {
         columns.put("category", "category");
         columns.put("price.avg()", "avg_price");
 
-        String sql = transpiler.toSQL("public", "products", null, null, null, columns);
+        String sql = transpiler.toSQL(PRODUCTS, null, null, null, columns);
         assertThat(sql).containsIgnoringCase("avg(");
         assertThat(sql).containsIgnoringCase("group by \"category\"");
     }
@@ -61,7 +62,7 @@ public class JooqQueryTranspilerAggregateTest {
         columns.put("price.max()", "max_p");
         columns.put("id.count()", "cnt");
 
-        String sql = transpiler.toSQL("public", "products", null, null, null, columns);
+        String sql = transpiler.toSQL(PRODUCTS, null, null, null, columns);
         assertThat(sql).containsIgnoringCase(
                 "select \"category\" as \"cat\", \"brand\", min(\"price\") as \"min_p\", max(\"price\") as "
                         + "\"max_p\", count(\"id\") as \"cnt\" from \"public\".\"products\" "
@@ -74,7 +75,7 @@ public class JooqQueryTranspilerAggregateTest {
         columns.put("id", "id");
         columns.put("name", "name");
 
-        String sql = transpiler.toSQL("public", "products", null, null, null, columns);
+        String sql = transpiler.toSQL(PRODUCTS, null, null, null, columns);
         assertThat(sql).doesNotContainIgnoringCase("group by");
         assertThat(sql).containsIgnoringCase("select \"id\", \"name\" from \"public\".\"products\"");
     }

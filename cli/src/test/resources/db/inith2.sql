@@ -76,3 +76,10 @@ INSERT INTO type_samples VALUES (
 );
 
 INSERT INTO type_samples (id) VALUES (2);
+
+-- For HasRowsComparisonTest: a table with a quoted name, a view whose column fails on every row
+-- and a view whose filter fails on every row.
+CREATE TABLE "Mixed Case" (id INTEGER PRIMARY KEY);
+INSERT INTO "Mixed Case"(id) VALUES (1);
+CREATE VIEW failing_column AS SELECT 1 / (id - id) AS ratio FROM users;
+CREATE VIEW failing_filter AS SELECT id FROM users WHERE 1 / (id - id) = 1;

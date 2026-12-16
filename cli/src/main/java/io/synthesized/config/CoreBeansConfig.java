@@ -40,6 +40,8 @@ public class CoreBeansConfig {
                     case "JOOQ_POSTGRES" -> new JooqQueryTranspiler(SQLDialect.POSTGRES);
                     case "JOOQ_H2" -> new JooqQueryTranspiler(SQLDialect.H2);
                     case "JOOQ_HANA" -> new JooqQueryTranspiler(SQLDialect.valueOf("HANA"));
+                    case "JOOQ_DB2" -> new JooqQueryTranspiler(SQLDialect.valueOf("DB2"));
+                    case "JOOQ_MSSQL" -> new JooqQueryTranspiler(SQLDialect.valueOf("SQLSERVER"));
                     default -> new PostgreQueryTranspiler();
                 };
         return new DataRetrieval(dataSource, queryTranspiler);
