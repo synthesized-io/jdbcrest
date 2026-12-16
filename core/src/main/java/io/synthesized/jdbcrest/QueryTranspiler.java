@@ -26,7 +26,9 @@ public sealed interface QueryTranspiler permits
     /**
      * One query that returns, one per row, the zero-based position in {@code tables} of each table that has a
      * row: a {@code UNION ALL} of one branch per table. It checks each table with {@code EXISTS (SELECT 1 ...)},
-     * so no column of the tables is evaluated.
+     * which selects no column of the tables. Whether the columns of a view are still evaluated depends on the
+     * database: PostgreSQL, SAP HANA, Db2 and SQL Server skip them, but H2 evaluates them, so on H2 a view whose
+     * column fails on a row makes the query fail.
      *
      * @param tables at least one table
      */
