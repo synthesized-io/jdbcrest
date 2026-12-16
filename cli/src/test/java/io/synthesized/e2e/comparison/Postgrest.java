@@ -35,6 +35,6 @@ public class Postgrest implements Backend {
         postgrest.addEnv("PGRST_DB_SCHEMAS", "public");
         postgrest.addEnv("PGRST_DB_AGGREGATES_ENABLED", "true");
         postgrest.start();
-        return new Endpoint("http://" + postgrest.getHost(), postgrest.getFirstMappedPort());
+        return new Endpoint("http://" + postgrest.getHost(), postgrest.getFirstMappedPort(), null);
     }
 }

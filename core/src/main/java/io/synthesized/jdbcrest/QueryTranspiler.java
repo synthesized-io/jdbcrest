@@ -17,17 +17,27 @@ package io.synthesized.jdbcrest;
 
 import org.jspecify.annotations.Nullable;
 
+import java.util.List;
 import java.util.Map;
 
 public sealed interface QueryTranspiler permits
         PostgreQueryTranspiler, JooqQueryTranspiler {
 
-    default String toSQL(String schema, String table, @Nullable Integer limit, @Nullable Integer offset,
+    /**
+     * One query that returns, one per row, the zero-based position in {@code tables} of each table that has a
+     * row: a {@code UNION ALL} of one branch per table. It checks each table with {@code EXISTS (SELECT 1 ...)},
+     * so no column of the tables is evaluated.
+     *
+     * @param tables at least one table
+     */
+    String toHasRowsSQL(List<TableName> tables);
+
+    default String toSQL(TableName table, @Nullable Integer limit, @Nullable Integer offset,
                  QueryAst.@Nullable Expr query) {
-        return toSQL(schema, table, limit, offset, query, null);
+        return toSQL(table, limit, offset, query, null);
     }
 
-    String toSQL(String schema, String table, @Nullable Integer limit, @Nullable Integer offset,
+    String toSQL(TableName table, @Nullable Integer limit, @Nullable Integer offset,
                  QueryAst.@Nullable Expr query, @Nullable Map<String, ? extends @Nullable String> columns);
 
 }

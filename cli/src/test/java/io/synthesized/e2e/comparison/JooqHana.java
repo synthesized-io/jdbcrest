@@ -37,6 +37,7 @@ public class JooqHana implements Backend {
         properties.put("spring.datasource.url", hana.getJdbcUrl());
         properties.put("spring.datasource.username", hana.getUsername());
         properties.put("spring.datasource.password", hana.getPassword());
+        properties.put("spring.datasource.hikari.schema", "TESTUSER");
         properties.put("jdbcrest.database-type", "JOOQ_HANA");
         return Backend.startApplication(store, properties, "TESTUSER");
     }

@@ -20,7 +20,9 @@ import org.jooq.DSLContext;
 import org.jooq.Field;
 import org.jooq.Name;
 import org.jooq.Record;
+import org.jooq.Record1;
 import org.jooq.SQLDialect;
+import org.jooq.Select;
 import org.jooq.SelectQuery;
 import org.jooq.conf.ParamType;
 import org.jooq.impl.DSL;
@@ -44,15 +46,30 @@ public final class JooqQueryTranspiler implements QueryTranspiler {
         this.sqlDialect = sqlDialect;
     }
 
+    @Override
+    public String toHasRowsSQL(List<TableName> tables) {
+        DSLContext ctx = DSL.using(sqlDialect);
+        @Nullable Select<Record1<Integer>> union = null;
+        for (int position = 0; position < tables.size(); position++) {
+            TableName table = tables.get(position);
+            Select<Record1<Integer>> branch = ctx.select(DSL.inline(position))
+                    .whereExists(ctx.selectOne().from(DSL.table(DSL.name(table.schema(), table.name()))));
+            union = union == null ? branch : union.unionAll(branch);
+        }
+        if (union == null) {
+            throw new IllegalArgumentException("No tables");
+        }
+        return union.getSQL(ParamType.INLINED);
+    }
+
     private static final Pattern AGGREGATE_PATTERN = Pattern.compile("^([^.]+)\\.(avg|count|max|min|sum)\\(\\)$");
 
     @Override
-    public String toSQL(String schema, String table,
+    public String toSQL(TableName table,
                         @Nullable Integer limit,
                         @Nullable Integer offset,
                         QueryAst.@Nullable Expr query,
                         @Nullable Map<String, ? extends @Nullable String> columns) {
-        Objects.requireNonNull(schema, "schema");
         Objects.requireNonNull(table, "table");
         DSLContext ctx = DSL.using(sqlDialect);
 
@@ -109,7 +126,7 @@ public final class JooqQueryTranspiler implements QueryTranspiler {
             q.addGroupBy(groupByFields);
         }
 
-        q.addFrom(DSL.table(DSL.name(schema, table)));
+        q.addFrom(DSL.table(DSL.name(table.schema(), table.name())));
 
         if (query != null) {
             q.addConditions(toCondition(query));

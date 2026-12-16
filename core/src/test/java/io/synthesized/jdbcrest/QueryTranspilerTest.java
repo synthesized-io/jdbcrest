@@ -16,10 +16,14 @@
 package io.synthesized.jdbcrest;
 
 import org.jooq.SQLDialect;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
+import java.util.List;
+
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 public class QueryTranspilerTest {
     @ParameterizedTest
@@ -51,7 +55,37 @@ public class QueryTranspilerTest {
     void transpileSQL(String input, String output) throws ParseException {
         QueryAst.Expr exp = QueryParser.parse(input);
         JooqQueryTranspiler transpiler = new JooqQueryTranspiler(SQLDialect.POSTGRES);
-        assertThat(transpiler.toSQL("foo", "bar", null, null, exp))
+        assertThat(transpiler.toSQL(new TableName("foo", "bar"), null, null, exp))
                 .isEqualTo("select * from \"foo\".\"bar\" where " + output);
+    }
+
+    private static final List<TableName> TABLES = List.of(new TableName("foo", "bar"), new TableName("s", "My \"T\""));
+
+    @Test
+    void postgresChecksEveryTableInOneUnion() {
+        assertThat(new PostgreQueryTranspiler().toHasRowsSQL(TABLES)).isEqualTo(
+                "select 0 where exists (select 1 from \"foo\".\"bar\")"
+                        + " union all select 1 where exists (select 1 from \"s\".\"My \"\"T\"\"\")");
+    }
+
+    @Test
+    void jooqChecksEveryTableInOneUnion() {
+        assertThat(new JooqQueryTranspiler(SQLDialect.POSTGRES).toHasRowsSQL(TABLES)).isEqualTo(
+                "select 0 where exists (select 1 as \"one\" from \"foo\".\"bar\")"
+                        + " union all select 1 where exists (select 1 as \"one\" from \"s\".\"My \"\"T\"\"\")");
+    }
+
+    @Test
+    void jooqChecksOneTableWithoutUnion() {
+        assertThat(new JooqQueryTranspiler(SQLDialect.POSTGRES).toHasRowsSQL(TABLES.subList(0, 1)))
+                .isEqualTo("select 0 where exists (select 1 as \"one\" from \"foo\".\"bar\")");
+    }
+
+    @Test
+    void noTablesIsRejected() {
+        assertThatThrownBy(() -> new PostgreQueryTranspiler().toHasRowsSQL(List.of()))
+                .isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> new JooqQueryTranspiler(SQLDialect.POSTGRES).toHasRowsSQL(List.of()))
+                .isInstanceOf(IllegalArgumentException.class);
     }
 }

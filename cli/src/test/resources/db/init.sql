@@ -117,3 +117,10 @@ CREATE TABLE public.events_2024 PARTITION OF public.events
 CREATE MATERIALIZED VIEW public.product_count AS SELECT count(*) AS n FROM public.products;
 
 GRANT SELECT ON public.events, public.events_2024, public.product_count TO web_anon;
+
+-- For HasRowsComparisonTest: a table with a quoted name, a view whose column fails on every row
+-- and a view whose filter fails on every row.
+CREATE TABLE public."Mixed Case" (id INTEGER PRIMARY KEY);
+INSERT INTO public."Mixed Case"(id) VALUES (1);
+CREATE VIEW public.failing_column AS SELECT 1 / (id - id) AS ratio FROM public.users;
+CREATE VIEW public.failing_filter AS SELECT id FROM public.users WHERE 1 / (id - id) = 1;
