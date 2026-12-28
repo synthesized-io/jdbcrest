@@ -69,7 +69,7 @@
         <extra.enforcer.rules.version>1.14.0</extra.enforcer.rules.version>
         <lombok.version>1.18.48</lombok.version>
         <jspecify.version>1.0.1</jspecify.version>
-        <asciidoctor.maven.plugin.version>3.2.0</asciidoctor.maven.plugin.version>
+        <asciidoctor.maven.plugin.version>3.3.0</asciidoctor.maven.plugin.version>
         <!-- Error Prone 2.41.0 is the last release that runs on JDK 17 (newer ones require JDK 21+) -->
         <errorprone.version>2.54.0</errorprone.version>
         <nullaway.version>0.14.4</nullaway.version>
